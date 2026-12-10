@@ -106,3 +106,16 @@ body {
   background-size: 800px 100%;
   animation: shimmer 1.4s linear infinite;
 }
+
+/* Respect reduced motion: reveal everything immediately */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-fade-in,
+  .animate-scale-in,
+  .animate-slide-in-right,
+  .animate-slide-in-left,
+  .animate-toast-in {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+}

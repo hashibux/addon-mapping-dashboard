@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import Icon from "./Icon"
 import { StatusPill, Spinner, SkeletonRow, SkeletonCard, EmptyState, Dropdown, DropdownItem } from "./ui"
+import { Reveal, CountUp } from "./Reveal"
+import { COUNT_DURATION, T } from "../anim"
 import { tabs } from "../data"
 
 const FILTERS = ["All", "Matched", "Check", "No match"]
@@ -17,14 +19,21 @@ function parsePrice(p) {
 }
 
 function AnimatedBar({ stats }) {
+  const [grown, setGrown] = useState(false)
   const total = stats.matched + stats.check + stats.noMatch
   const m = (stats.matched / total) * 100
   const c = (stats.check / total) * 100
+
+  useEffect(() => {
+    const t = setTimeout(() => setGrown(true), T.progress)
+    return () => clearTimeout(t)
+  }, [])
+
   return (
     <div className="flex h-[7px] w-full gap-[2px] overflow-hidden rounded-full bg-[#222226]">
-      <div className="h-full rounded-l-full bg-green transition-all duration-700 ease-out" style={{ width: `${m}%` }} />
-      <div className="h-full bg-yellow transition-all duration-700 ease-out" style={{ width: `${c}%` }} />
-      <div className="h-full flex-1 rounded-r-full bg-orange transition-all duration-700 ease-out" />
+      <div className="h-full shrink-0 rounded-l-full bg-green transition-[width] duration-[1400ms] ease-out" style={{ width: grown ? `${m}%` : "0%" }} />
+      <div className="h-full shrink-0 bg-yellow transition-[width] duration-[1400ms] ease-out" style={{ width: grown ? `${c}%` : "0%" }} />
+      <div className="h-full shrink-0 rounded-r-full bg-orange transition-[width] duration-[1400ms] ease-out" style={{ width: grown ? `${Math.max(0, 100 - m - c)}%` : "0%" }} />
     </div>
   )
 }
@@ -105,7 +114,7 @@ export default function MainPanel({ rows, stats, selectedId, onSelect, onExport,
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-2.5 sm:gap-2">
       {/* tabs + actions */}
-      <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
+      <Reveal delay={T.bookHeader} className="flex flex-col gap-2 xl:flex-row xl:items-center">
         <div className="no-scrollbar -mx-1 flex items-center gap-1 overflow-x-auto px-1">
           {tabs.map((t) => (
             <button
@@ -139,10 +148,10 @@ export default function MainPanel({ rows, stats, selectedId, onSelect, onExport,
             {accepting ? "Accepting…" : `Accept ${stats.matched} matched`}
           </button>
         </div>
-      </div>
+      </Reveal>
 
       {/* price book card */}
-      <div className="rounded-2xl bg-panel p-3.5 animate-fade-up">
+      <Reveal delay={T.bookHeader + 120} className="rounded-2xl bg-panel p-3.5">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-[13.5px] font-semibold text-ink">Price book</h2>
           <span className="text-[11px] text-ink-3">386 items</span>
@@ -168,9 +177,12 @@ export default function MainPanel({ rows, stats, selectedId, onSelect, onExport,
         </div>
 
         <div className="mt-2 flex flex-wrap items-end gap-x-2 gap-y-1">
-          <span className="text-[34px] font-semibold leading-none tracking-tight text-ink tabular-nums">
-            {bootLoading ? "–––" : stats.matched}
-          </span>
+          <CountUp
+            value={stats.matched}
+            delay={T.bookNumber}
+            duration={COUNT_DURATION}
+            className="text-[34px] font-semibold leading-none tracking-tight text-ink tabular-nums"
+          />
           <span className="mb-0.5 text-[12px] text-ink-3">
             matched of <span className="font-medium text-ink">386</span>
           </span>
@@ -187,19 +199,19 @@ export default function MainPanel({ rows, stats, selectedId, onSelect, onExport,
         </div>
 
         <div className="mt-3">
-          {bootLoading ? <div className="skeleton-shimmer h-[7px] w-full rounded-full" /> : <AnimatedBar stats={stats} />}
+          <AnimatedBar stats={stats} />
         </div>
 
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] text-ink-2">
+        <Reveal delay={T.legend} className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] text-ink-2">
           <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-green" />Matched {stats.matched}</span>
           <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-yellow" />Check {stats.check}</span>
           <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-orange" />No match {stats.noMatch}</span>
-        </div>
-      </div>
+        </Reveal>
+      </Reveal>
 
       {/* theirs vs ours table */}
-      <div className="flex min-h-0 flex-1 flex-col rounded-2xl bg-panel animate-fade-up" style={{ animationDelay: "80ms" }}>
-        <div className="flex flex-wrap items-center gap-2 px-3.5 pb-2 pt-3">
+      <Reveal delay={T.tableBar} className="flex min-h-0 flex-1 flex-col rounded-2xl bg-panel">
+        <Reveal delay={T.tableHead} className="flex flex-wrap items-center gap-2 px-3.5 pb-2 pt-3">
           <h2 className="shrink-0 text-[13.5px] font-semibold text-ink">Theirs vs ours</h2>
           <span className="text-[11px] text-ink-3 tabular-nums">386</span>
 
@@ -258,7 +270,7 @@ export default function MainPanel({ rows, stats, selectedId, onSelect, onExport,
               )}
             </div>
           </div>
-        </div>
+        </Reveal>
 
         {/* desktop header */}
         <div className="hidden grid-cols-[1.35fr_1.35fr_0.85fr_0.75fr_0.55fr] gap-2 px-3.5 pb-1.5 text-[10px] text-ink-3 md:grid">
@@ -284,8 +296,8 @@ export default function MainPanel({ rows, stats, selectedId, onSelect, onExport,
                     <button
                       key={r.id}
                       onClick={() => onSelect(r.id)}
-                      style={{ animationDelay: `${Math.min(idx, 7) * 30}ms` }}
-                      className={`grid w-full grid-cols-[1.35fr_1.35fr_0.85fr_0.75fr_0.55fr] items-center gap-2 border-b border-[#1d1d20] py-[7px] text-left transition-all duration-150 last:border-0 animate-fade-in ${
+                      style={{ animationDelay: `${Math.min(idx, 7) * 55}ms` }}
+                      className={`grid w-full grid-cols-[1.35fr_1.35fr_0.85fr_0.75fr_0.55fr] items-center gap-2 border-b border-[#1d1d20] py-[7px] text-left transition-colors duration-150 last:border-0 animate-fade-up ${
                         active ? "rounded-lg bg-blue/[0.08] px-2" : "rounded-lg px-2 hover:bg-white/[0.04]"
                       }`}
                     >
@@ -323,8 +335,8 @@ export default function MainPanel({ rows, stats, selectedId, onSelect, onExport,
                     <button
                       key={r.id}
                       onClick={() => onSelect(r.id)}
-                      style={{ animationDelay: `${Math.min(idx, 7) * 30}ms` }}
-                      className={`w-full rounded-xl border p-3 text-left transition-all duration-150 animate-fade-in active:scale-[0.99] ${
+                      style={{ animationDelay: `${Math.min(idx, 7) * 55}ms` }}
+                      className={`w-full rounded-xl border p-3 text-left transition-colors duration-150 animate-fade-up active:scale-[0.99] ${
                         active ? "border-blue/60 bg-blue/[0.07]" : "border-line bg-card hover:border-line-2"
                       }`}
                     >
@@ -350,7 +362,7 @@ export default function MainPanel({ rows, stats, selectedId, onSelect, onExport,
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-line px-3.5 py-2.5">
+        <Reveal delay={T.tableRows + 380} className="flex items-center justify-between border-t border-line px-3.5 py-2.5">
           <span className="text-[10.5px] text-ink-3 tabular-nums">
             {filtered.length === 0 ? "No items" : `Showing ${(safePage - 1) * PAGE_SIZE + 1}–${Math.min(safePage * PAGE_SIZE, filtered.length)} of ${filtered.length} · page ${safePage} of ${pages}`}
           </span>
@@ -372,8 +384,8 @@ export default function MainPanel({ rows, stats, selectedId, onSelect, onExport,
               <Icon name="chevronRight" size={12} />
             </button>
           </div>
-        </div>
-      </div>
+        </Reveal>
+      </Reveal>
     </div>
   )
 }

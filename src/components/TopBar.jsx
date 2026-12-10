@@ -2,42 +2,46 @@ import { useState } from "react"
 import Icon from "./Icon"
 import { Dropdown, DropdownItem } from "./ui"
 import { notifications } from "../data"
+import { Reveal } from "./Reveal"
+import { T } from "../anim"
 
-export default function TopBar({ onMenu, onExport, pushToast, bootLoading }) {
+export default function TopBar({ onMenu, onExport, pushToast }) {
   const [userOpen, setUserOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
   const [searchFocus, setSearchFocus] = useState(false)
 
   return (
     <div className="flex items-center gap-2 px-1 pb-2 pt-2 sm:gap-3 sm:px-3 sm:pt-1">
-      <button
-        onClick={onMenu}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1d1d20] text-ink-2 transition hover:bg-[#26262b] hover:text-ink active:scale-95 lg:hidden"
-        aria-label="Open menu"
-      >
-        <Icon name="menu" size={15} />
-      </button>
-      <button
-        onClick={() => pushToast("Back to shops", "Demo — already at the shop level", { tone: "blue", icon: "chevronLeft" })}
-        className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1d1d20] text-ink-2 transition hover:bg-[#26262b] hover:text-ink active:scale-95 lg:flex"
-        aria-label="Back"
-      >
-        <Icon name="chevronLeft" size={15} />
-      </button>
+      <Reveal delay={T.topbarTitle} className="flex min-w-0 items-center gap-2 sm:gap-3">
+        <button
+          onClick={onMenu}
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1d1d20] text-ink-2 transition hover:bg-[#26262b] hover:text-ink active:scale-95 lg:hidden"
+          aria-label="Open menu"
+        >
+          <Icon name="menu" size={15} />
+        </button>
+        <button
+          onClick={() => pushToast("Back to shops", "Demo — already at the shop level", { tone: "blue", icon: "chevronLeft" })}
+          className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1d1d20] text-ink-2 transition hover:bg-[#26262b] hover:text-ink active:scale-95 lg:flex"
+          aria-label="Back"
+        >
+          <Icon name="chevronLeft" size={15} />
+        </button>
 
-      <div className="min-w-0">
-        <div className="truncate text-[10.5px] text-ink-3">Shops · Hatchell Heating &amp; Air · Newark</div>
-        <div className="flex items-center gap-2">
-          <h1 className="truncate text-[16px] font-semibold tracking-tight text-ink sm:text-[18px]">
-            Gorsuch Heating &amp; Air
-          </h1>
-          <span className="hidden shrink-0 rounded-full border border-line-2 px-2 py-[2px] text-[10px] text-ink-2 sm:inline">
-            Day 18 of 100
-          </span>
+        <div className="min-w-0">
+          <div className="truncate text-[10.5px] text-ink-3">Shops · Hatchell Heating &amp; Air · Newark</div>
+          <div className="flex items-center gap-2">
+            <h1 className="truncate text-[16px] font-semibold tracking-tight text-ink sm:text-[18px]">
+              Gorsuch Heating &amp; Air
+            </h1>
+            <span className="hidden shrink-0 rounded-full border border-line-2 px-2 py-[2px] text-[10px] text-ink-2 sm:inline">
+              Day 18 of 100
+            </span>
+          </div>
         </div>
-      </div>
+      </Reveal>
 
-      <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+      <Reveal delay={T.topbarRight} className="ml-auto flex items-center gap-1.5 sm:gap-2">
         <button
           onClick={() => {
             document.getElementById("table-search")?.focus()
@@ -104,7 +108,7 @@ export default function TopBar({ onMenu, onExport, pushToast, bootLoading }) {
             ))}
           </Dropdown>
         </div>
-      </div>
+      </Reveal>
     </div>
   )
 }

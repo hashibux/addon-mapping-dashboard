@@ -7,6 +7,7 @@ import AskDrawer from "./components/AskDrawer"
 import ExportModal from "./components/ExportModal"
 import { ToastStack } from "./components/ui"
 import { priceBookRows as initialRows, shops as initialShops } from "./data"
+import { BOOT_END } from "./anim"
 
 let toastId = 0
 
@@ -29,7 +30,7 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    const t = setTimeout(() => setBootLoading(false), 1100)
+    const t = setTimeout(() => setBootLoading(false), BOOT_END)
     return () => clearTimeout(t)
   }, [])
 
@@ -67,7 +68,6 @@ export default function App() {
           }}
           mobileOpen={sidebarOpen}
           onCloseMobile={() => setSidebarOpen(false)}
-          bootLoading={bootLoading}
           pushToast={pushToast}
         />
 
@@ -76,7 +76,6 @@ export default function App() {
             onMenu={() => setSidebarOpen(true)}
             onExport={() => setExportOpen(true)}
             pushToast={pushToast}
-            bootLoading={bootLoading}
           />
           <div className="flex min-h-0 flex-1 flex-col gap-3 px-3 pb-4 pt-1 sm:px-4 lg:px-0 lg:pr-2.5 lg:pb-1 xl:mx-auto xl:w-full xl:max-w-[1720px] xl:flex-row xl:gap-2.5">
             <MainPanel
@@ -109,7 +108,6 @@ export default function App() {
                 }, 900)
               }}
               onAsk={() => setAskOpen(true)}
-              bootLoading={bootLoading}
               pushToast={pushToast}
             />
           </div>

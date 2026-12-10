@@ -1,6 +1,8 @@
 import { useState } from "react"
 import Icon from "./Icon"
 import { Spinner } from "./ui"
+import { Reveal } from "./Reveal"
+import { T } from "../anim"
 import { memberships } from "../data"
 
 const OPTIONS = [
@@ -31,7 +33,7 @@ function DiagnosticCard({ row, onDecide, onAsk, pushToast }) {
   }
 
   return (
-    <div id="decision-card" className="scroll-mt-3 rounded-2xl bg-panel p-3 animate-fade-up" style={{ animationDelay: "140ms" }}>
+    <div id="decision-card" className="scroll-mt-3 rounded-2xl bg-panel p-3 animate-fade-in">
       <div className="flex items-center gap-1.5">
         <h2 className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-ink">{row.theirs}</h2>
         <span className={`shrink-0 rounded-full px-1.5 py-[2px] text-[9.5px] font-medium ${
@@ -129,19 +131,9 @@ function DiagnosticCard({ row, onDecide, onAsk, pushToast }) {
   )
 }
 
-function MembershipsCard({ bootLoading, pushToast }) {
-  if (bootLoading) {
-    return (
-      <div className="rounded-2xl bg-panel p-3">
-        <div className="skeleton-shimmer h-4 w-1/2 rounded" />
-        <div className="skeleton-shimmer mt-3 h-16 rounded-xl" />
-        <div className="skeleton-shimmer mt-2 h-16 rounded-xl" />
-        <div className="skeleton-shimmer mt-2 h-12 rounded-lg" />
-      </div>
-    )
-  }
+function MembershipsCard({ pushToast }) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col rounded-2xl bg-panel p-3 animate-fade-up" style={{ animationDelay: "200ms" }}>
+    <Reveal delay={T.railMembers} className="flex min-h-0 flex-1 flex-col rounded-2xl bg-panel p-3">
       <div className="flex items-center gap-1.5">
         <h2 className="text-[12.5px] font-medium text-ink">Memberships</h2>
         <button
@@ -190,31 +182,15 @@ function MembershipsCard({ bootLoading, pushToast }) {
         <span>Draft plan</span>
         <Icon name="pen" size={11} className="transition-transform duration-150 group-hover:-translate-y-[1px] group-hover:translate-x-[1px]" />
       </button>
-    </div>
+    </Reveal>
   )
 }
 
-export default function RightRail({ row, onDecide, onAsk, bootLoading, pushToast }) {
-  if (bootLoading) {
-    return (
-      <div className="flex w-full shrink-0 flex-col gap-2.5 xl:w-[318px]">
-        <div className="rounded-2xl bg-panel p-3">
-          <div className="skeleton-shimmer h-4 w-2/3 rounded" />
-          <div className="mt-2 grid grid-cols-2 gap-1.5">
-            <div className="skeleton-shimmer h-16 rounded-xl" />
-            <div className="skeleton-shimmer h-16 rounded-xl" />
-          </div>
-          <div className="skeleton-shimmer mt-2 h-10 rounded-lg" />
-          <div className="skeleton-shimmer mt-2 h-20 rounded-lg" />
-        </div>
-        <MembershipsCard bootLoading pushToast={pushToast} />
-      </div>
-    )
-  }
+export default function RightRail({ row, onDecide, onAsk, pushToast }) {
   return (
-    <div className="flex w-full shrink-0 flex-col gap-2.5 xl:w-[318px]">
+    <Reveal delay={T.rail} className="flex w-full shrink-0 flex-col gap-2.5 xl:w-[318px]">
       <DiagnosticCard key={row.id} row={row} onDecide={onDecide} onAsk={onAsk} pushToast={pushToast} />
       <MembershipsCard pushToast={pushToast} />
-    </div>
+    </Reveal>
   )
 }

@@ -1,6 +1,8 @@
 import { useState } from "react"
 import Icon from "./Icon"
-import { StatusDot, Dropdown, DropdownItem, Spinner } from "./ui"
+import { StatusDot, Dropdown, DropdownItem } from "./ui"
+import { Reveal } from "./Reveal"
+import { T } from "../anim"
 
 function NavItem({ icon, label, badge, active = false, chevron, onClick }) {
   return (
@@ -24,13 +26,13 @@ function NavItem({ icon, label, badge, active = false, chevron, onClick }) {
   )
 }
 
-function SidebarBody({ shops, activeShop, onSelectShop, pushToast, bootLoading, onNavigate }) {
+function SidebarBody({ shops, activeShop, onSelectShop, pushToast, onNavigate }) {
   const [wsOpen, setWsOpen] = useState(false)
   const [workspace, setWorkspace] = useState("Brookhurst")
 
   return (
     <div className="flex h-full min-h-[320px] flex-col p-2.5">
-      <div className="flex items-center justify-between px-1.5 pb-3 pt-1">
+      <Reveal delay={T.logo} className="flex items-center justify-between px-1.5 pb-3 pt-1">
         <div className="flex items-center gap-2">
           <div className="relative flex h-5 w-5 items-center justify-center">
             <span className="absolute left-0 top-0.5 h-3 w-3 rounded-[3px] bg-blue" />
@@ -47,9 +49,9 @@ function SidebarBody({ shops, activeShop, onSelectShop, pushToast, bootLoading, 
         <button onClick={onNavigate} className="rounded-md p-1 text-ink-3 transition hover:bg-white/5 lg:hidden">
           <Icon name="close" size={15} />
         </button>
-      </div>
+      </Reveal>
 
-      <div className="relative">
+      <Reveal delay={T.workspace} className="relative">
         <button
           onClick={() => setWsOpen((v) => !v)}
           className="mb-3 flex w-full items-center gap-2.5 rounded-xl bg-card px-2.5 py-2 text-left transition hover:bg-card-2 active:scale-[0.99]"
@@ -78,65 +80,66 @@ function SidebarBody({ shops, activeShop, onSelectShop, pushToast, bootLoading, 
             />
           ))}
         </Dropdown>
+      </Reveal>
+
+      <Reveal delay={T.navItems} className="px-2 pb-1.5 pt-1 text-[9.5px] font-medium uppercase tracking-[0.12em] text-ink-4">Workspace</Reveal>
+      <div className="space-y-0.5">
+        <Reveal delay={T.navItems + 90}><NavItem icon="grid" label="Portfolio" onClick={() => pushToast("Portfolio", "Demo — Shops is the live screen", { tone: "blue", icon: "grid" })} /></Reveal>
+        <Reveal delay={T.navItems + 180}><NavItem icon="shop" label="Shops" badge="6" active onClick={onNavigate} /></Reveal>
+        <Reveal delay={T.navItems + 270}><NavItem icon="book" label="Playbook" chevron onClick={() => pushToast("Playbook v7", "Playbook opens in the full app", { tone: "blue", icon: "book" })} /></Reveal>
       </div>
 
-      <div className="px-2 pb-1.5 pt-1 text-[9.5px] font-medium uppercase tracking-[0.12em] text-ink-4">Workspace</div>
+      <Reveal delay={T.navList} className="px-2 pb-1.5 pt-3 text-[9.5px] font-medium uppercase tracking-[0.12em] text-ink-4">In flight</Reveal>
       <div className="space-y-0.5">
-        <NavItem icon="grid" label="Portfolio" onClick={() => pushToast("Portfolio", "Demo — Shops is the live screen", { tone: "blue", icon: "grid" })} />
-        <NavItem icon="shop" label="Shops" badge="6" active onClick={onNavigate} />
-        <NavItem icon="book" label="Playbook" chevron onClick={() => pushToast("Playbook v7", "Playbook opens in the full app", { tone: "blue", icon: "book" })} />
-      </div>
-
-      <div className="px-2 pb-1.5 pt-3 text-[9.5px] font-medium uppercase tracking-[0.12em] text-ink-4">In flight</div>
-      <div className="space-y-0.5">
-        {bootLoading
-          ? [0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton-shimmer mx-2 h-7 rounded-lg" />)
-          : shops.map((s) => {
-              const active = s.name === activeShop
-              return (
-                <button
-                  key={s.name}
-                  onClick={() => { onSelectShop(s.name); onNavigate?.() }}
-                  className={`group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[6px] text-left text-[12px] transition-all duration-150 active:scale-[0.98] ${
-                    active ? "bg-white/[0.07] text-ink" : "text-ink-2 hover:translate-x-[1px] hover:bg-white/[0.04] hover:text-ink"
-                  }`}
-                >
-                  <StatusDot tone={s.tone} />
-                  <span className="flex-1 truncate">{s.name}</span>
-                  <span className="text-[10.5px] text-ink-3">{s.day}</span>
-                </button>
-              )
-            })}
+        {shops.map((s, i) => {
+          const active = s.name === activeShop
+          return (
+            <Reveal key={s.name} delay={T.navList + 80 + i * 70}>
+              <button
+                onClick={() => { onSelectShop(s.name); onNavigate?.() }}
+                className={`group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[6px] text-left text-[12px] transition-all duration-150 active:scale-[0.98] ${
+                  active ? "bg-white/[0.07] text-ink" : "text-ink-2 hover:translate-x-[1px] hover:bg-white/[0.04] hover:text-ink"
+                }`}
+              >
+                <StatusDot tone={s.tone} />
+                <span className="flex-1 truncate">{s.name}</span>
+                <span className="text-[10.5px] text-ink-3">{s.day}</span>
+              </button>
+            </Reveal>
+          )
+        })}
       </div>
 
       <div className="flex-1" />
 
-      <button
-        onClick={() => pushToast("Gate review", "Haverhill · Day 100 gate in 6 days", { tone: "blue", icon: "pin" })}
-        className="mb-3 rounded-xl bg-card px-3 py-2.5 text-left transition hover:bg-card-2 active:scale-[0.99]"
-      >
-        <div className="flex items-center gap-1.5 text-[10.5px] text-ink-3">
-          <Icon name="pin" size={11} />
-          Next gate
-        </div>
-        <div className="mt-1 text-[12.5px] font-medium text-ink">Haverhill · Day 100</div>
-        <div className="text-[10.5px] text-ink-3">Thu 29 Oct · 6 days</div>
-      </button>
+      <Reveal delay={T.navFooter} className="mb-3 rounded-xl bg-card px-3 py-2.5">
+        <button
+          onClick={() => pushToast("Gate review", "Haverhill · Day 100 gate in 6 days", { tone: "blue", icon: "pin" })}
+          className="w-full text-left active:scale-[0.99]"
+        >
+          <div className="flex items-center gap-1.5 text-[10.5px] text-ink-3">
+            <Icon name="pin" size={11} />
+            Next gate
+          </div>
+          <div className="mt-1 text-[12.5px] font-medium text-ink">Haverhill · Day 100</div>
+          <div className="text-[10.5px] text-ink-3">Thu 29 Oct · 6 days</div>
+        </button>
+      </Reveal>
 
       <div className="space-y-0.5">
-        <NavItem icon="settings" label="Settings" onClick={() => pushToast("Settings", "Demo — no settings screen yet", { tone: "blue", icon: "settings" })} />
-        <NavItem icon="logout" label="Log out" onClick={() => pushToast("Logged out (not really)", "This is a design demo", { tone: "blue", icon: "logout" })} />
+        <Reveal delay={T.navFooter + 120}><NavItem icon="settings" label="Settings" onClick={() => pushToast("Settings", "Demo — no settings screen yet", { tone: "blue", icon: "settings" })} /></Reveal>
+        <Reveal delay={T.navFooter + 200}><NavItem icon="logout" label="Log out" onClick={() => pushToast("Logged out (not really)", "This is a design demo", { tone: "blue", icon: "logout" })} /></Reveal>
       </div>
     </div>
   )
 }
 
-export default function Sidebar({ shops, activeShop, onSelectShop, mobileOpen, onCloseMobile, bootLoading, pushToast }) {
+export default function Sidebar({ shops, activeShop, onSelectShop, mobileOpen, onCloseMobile, pushToast }) {
   return (
     <>
       {/* desktop */}
       <aside className="hidden w-[198px] shrink-0 flex-col overflow-y-auto rounded-none bg-panel lg:flex xl:w-[208px]">
-        <SidebarBody shops={shops} activeShop={activeShop} onSelectShop={onSelectShop} pushToast={pushToast} bootLoading={bootLoading} />
+        <SidebarBody shops={shops} activeShop={activeShop} onSelectShop={onSelectShop} pushToast={pushToast} />
       </aside>
 
       {/* mobile drawer */}
@@ -150,7 +153,6 @@ export default function Sidebar({ shops, activeShop, onSelectShop, mobileOpen, o
           activeShop={activeShop}
           onSelectShop={onSelectShop}
           pushToast={pushToast}
-          bootLoading={bootLoading}
           onNavigate={onCloseMobile}
         />
       </aside>
