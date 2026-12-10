@@ -55,8 +55,8 @@ export default function App() {
   }, [])
 
   return (
-    <div className="flex min-h-screen w-full justify-center bg-[#0c0c0d] lg:bg-[#a8a8a8] lg:p-4 xl:p-6">
-      <div className="flex min-h-screen w-full max-w-[1400px] flex-col gap-0 overflow-hidden bg-app lg:min-h-0 lg:flex-row lg:gap-2.5 lg:rounded-[24px] lg:p-2.5 lg:shadow-2xl lg:shadow-black/40">
+    <div className="flex min-h-screen w-full flex-col bg-app lg:h-screen lg:min-h-0 lg:flex-row lg:gap-2.5 lg:overflow-hidden">
+      <div className="flex min-h-screen w-full flex-col overflow-hidden bg-app lg:h-full lg:min-h-0 lg:flex-row lg:gap-2.5">
         <Sidebar
           shops={shops}
           activeShop={activeShop}
@@ -78,7 +78,7 @@ export default function App() {
             pushToast={pushToast}
             bootLoading={bootLoading}
           />
-          <div className="flex min-h-0 flex-1 flex-col gap-3 px-3 pb-4 pt-1 sm:px-4 lg:px-0 lg:pr-2.5 lg:pb-1 xl:flex-row xl:gap-2.5">
+          <div className="flex min-h-0 flex-1 flex-col gap-3 px-3 pb-4 pt-1 sm:px-4 lg:px-0 lg:pr-2.5 lg:pb-1 xl:mx-auto xl:w-full xl:max-w-[1720px] xl:flex-row xl:gap-2.5">
             <MainPanel
               rows={rows}
               stats={stats}

@@ -29,7 +29,7 @@ function SidebarBody({ shops, activeShop, onSelectShop, pushToast, bootLoading, 
   const [workspace, setWorkspace] = useState("Brookhurst")
 
   return (
-    <div className="flex h-full flex-col p-2.5">
+    <div className="flex h-full min-h-[320px] flex-col p-2.5">
       <div className="flex items-center justify-between px-1.5 pb-3 pt-1">
         <div className="flex items-center gap-2">
           <div className="relative flex h-5 w-5 items-center justify-center">
@@ -135,7 +135,7 @@ export default function Sidebar({ shops, activeShop, onSelectShop, mobileOpen, o
   return (
     <>
       {/* desktop */}
-      <aside className="hidden w-[198px] shrink-0 flex-col rounded-2xl bg-panel lg:flex xl:w-[208px]">
+      <aside className="hidden w-[198px] shrink-0 flex-col overflow-y-auto rounded-none bg-panel lg:flex xl:w-[208px]">
         <SidebarBody shops={shops} activeShop={activeShop} onSelectShop={onSelectShop} pushToast={pushToast} bootLoading={bootLoading} />
       </aside>
 

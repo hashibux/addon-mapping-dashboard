@@ -74,15 +74,9 @@ body,
 }
 
 body {
-  background: #a8a8a8;
+  background: #0c0c0d;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-}
-
-@media (max-width: 1023px) {
-  body {
-    background: #0c0c0d;
-  }
 }
 
 /* slim scrollbars inside panels */
