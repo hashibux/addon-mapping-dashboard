@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import Icon from "./Icon"
 import { StatusDot, Dropdown, DropdownItem } from "./ui"
 import { Reveal } from "./Reveal"
@@ -29,6 +29,7 @@ function NavItem({ icon, label, badge, active = false, chevron, onClick }) {
 function SidebarBody({ shops, activeShop, onSelectShop, pushToast, onNavigate }) {
   const [wsOpen, setWsOpen] = useState(false)
   const [workspace, setWorkspace] = useState("Brookhurst")
+  const wsBtn = useRef(null)
 
   return (
     <div className="flex h-full min-h-[320px] flex-col p-2.5">
@@ -53,6 +54,7 @@ function SidebarBody({ shops, activeShop, onSelectShop, pushToast, onNavigate })
 
       <Reveal delay={T.workspace} className="relative">
         <button
+          ref={wsBtn}
           onClick={() => setWsOpen((v) => !v)}
           className="mb-3 flex w-full items-center gap-2.5 rounded-xl bg-card px-2.5 py-2 text-left transition hover:bg-card-2 active:scale-[0.99]"
         >
@@ -65,7 +67,7 @@ function SidebarBody({ shops, activeShop, onSelectShop, pushToast, onNavigate })
           </div>
           <Icon name={wsOpen ? "chevronDown" : "chevronUp"} size={12} className="text-ink-3" />
         </button>
-        <Dropdown open={wsOpen} onClose={() => setWsOpen(false)} align="left" className="w-full">
+        <Dropdown open={wsOpen} onClose={() => setWsOpen(false)} align="left" anchorRef={wsBtn} matchWidth>
           {["Brookhurst", "Hatchell Group", "Newark Central"].map((w) => (
             <DropdownItem
               key={w}

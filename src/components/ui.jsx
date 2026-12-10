@@ -1,4 +1,5 @@
-import { useEffect } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import Icon from "./Icon"
 
 export function StatusDot({ tone = "green" }) {
@@ -156,7 +157,10 @@ export function Drawer({ open, onClose, children, side = "right", width = "w-[38
   )
 }
 
-export function Dropdown({ open, onClose, children, align = "right", className = "" }) {
+export function Dropdown({ open, onClose, children, align = "right", anchorRef, matchWidth = false, className = "" }) {
+  const panelRef = useRef(null)
+  const [box, setBox] = useState(null)
+
   useEffect(() => {
     if (!open) return
     const onKey = (e) => e.key === "Escape" && onClose()
@@ -171,16 +175,58 @@ export function Dropdown({ open, onClose, children, align = "right", className =
     }
   }, [open, onClose])
 
+  // Position the panel against its trigger in viewport coordinates, flipping
+  // above the trigger when there isn't room below.
+  const place = useCallback(() => {
+    const anchor = anchorRef?.current
+    const panel = panelRef.current
+    if (!anchor || !panel) return
+    const r = anchor.getBoundingClientRect()
+    const w = matchWidth ? r.width : panel.offsetWidth
+    const h = panel.offsetHeight
+    const gap = 6
+    const margin = 8
+    const left = Math.min(Math.max(margin, align === "right" ? r.right - w : r.left), Math.max(margin, window.innerWidth - w - margin))
+    let top = r.bottom + gap
+    if (top + h > window.innerHeight - margin && r.top - gap - h >= margin) top = r.top - gap - h
+    setBox({ left, top, width: matchWidth ? r.width : undefined, minWidth: matchWidth ? r.width : undefined })
+  }, [align, anchorRef, matchWidth])
+
+  useLayoutEffect(() => {
+    if (!open) { setBox(null); return }
+    place()
+    const raf = requestAnimationFrame(place)
+    window.addEventListener("resize", place)
+    // capture so scrolling inside panels also repositions
+    window.addEventListener("scroll", place, true)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener("resize", place)
+      window.removeEventListener("scroll", place, true)
+    }
+  }, [open, place])
+
   if (!open) return null
-  return (
+
+  // Rendered in a portal so no ancestor transform/overflow/z-index can clip or
+  // bury it — this was why dropdowns used to slide behind the cards below.
+  return createPortal(
     <div
+      ref={panelRef}
       onClick={(e) => e.stopPropagation()}
-      className={`absolute z-[60] mt-1.5 min-w-[180px] overflow-hidden rounded-xl border border-line bg-[#1c1c1f] p-1 shadow-xl shadow-black/50 animate-scale-in ${
-        align === "right" ? "right-0" : "left-0"
-      } ${className}`}
+      style={{
+        position: "fixed",
+        left: box?.left ?? 0,
+        top: box?.top ?? 0,
+        width: box?.width,
+        minWidth: box?.minWidth,
+        visibility: box ? "visible" : "hidden",
+      }}
+      className={`z-[85] min-w-[180px] overflow-hidden rounded-xl border border-line bg-[#1c1c1f] p-1 shadow-xl shadow-black/50 animate-scale-in ${className}`}
     >
       {children}
-    </div>
+    </div>,
+    document.body
   )
 }
 

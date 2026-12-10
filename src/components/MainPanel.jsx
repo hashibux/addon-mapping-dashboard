@@ -50,6 +50,7 @@ export default function MainPanel({ rows, stats, selectedId, onSelect, onExport,
   const [page, setPage] = useState(1)
   const [accepting, setAccepting] = useState(false)
   const searchRef = useRef(null)
+  const sortBtn = useRef(null)
 
   // "/" focuses search
   useEffect(() => {
@@ -235,6 +236,7 @@ export default function MainPanel({ rows, stats, selectedId, onSelect, onExport,
           <div className="ml-auto flex items-center gap-2">
             <div className="relative hidden sm:block">
               <button
+                ref={sortBtn}
                 onClick={() => setSortOpen((v) => !v)}
                 className="flex h-7 items-center gap-1.5 rounded-full border border-line bg-card px-2.5 text-[11px] text-ink-2 transition hover:border-line-2 hover:text-ink active:scale-[0.98]"
               >
@@ -242,7 +244,7 @@ export default function MainPanel({ rows, stats, selectedId, onSelect, onExport,
                 {sort.label}
                 <Icon name="chevronDown" size={10} className={`transition-transform duration-200 ${sortOpen ? "rotate-180" : ""}`} />
               </button>
-              <Dropdown open={sortOpen} onClose={() => setSortOpen(false)}>
+              <Dropdown open={sortOpen} onClose={() => setSortOpen(false)} anchorRef={sortBtn}>
                 {SORTS.map((s) => (
                   <DropdownItem
                     key={s.id}

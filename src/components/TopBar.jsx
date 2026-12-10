@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import Icon from "./Icon"
 import { Dropdown, DropdownItem } from "./ui"
 import { notifications } from "../data"
@@ -9,6 +9,8 @@ export default function TopBar({ onMenu, onExport, pushToast }) {
   const [userOpen, setUserOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
   const [searchFocus, setSearchFocus] = useState(false)
+  const userBtn = useRef(null)
+  const notifBtn = useRef(null)
 
   return (
     <div className="flex items-center gap-2 px-1 pb-2 pt-2 sm:gap-3 sm:px-3 sm:pt-1">
@@ -58,6 +60,7 @@ export default function TopBar({ onMenu, onExport, pushToast }) {
 
         <div className="relative">
           <button
+            ref={userBtn}
             onClick={() => { setUserOpen((v) => !v); setNotifOpen(false) }}
             className="flex h-8 items-center gap-2 rounded-full border border-line bg-panel py-1 pl-1 pr-2 transition hover:border-line-2 hover:bg-[#1a1a1d] active:scale-[0.98]"
           >
@@ -70,7 +73,7 @@ export default function TopBar({ onMenu, onExport, pushToast }) {
             </div>
             <Icon name="chevronDown" size={11} className={`text-ink-3 transition-transform duration-200 ${userOpen ? "rotate-180" : ""}`} />
           </button>
-          <Dropdown open={userOpen} onClose={() => setUserOpen(false)}>
+          <Dropdown open={userOpen} onClose={() => setUserOpen(false)} anchorRef={userBtn}>
             <div className="px-2.5 py-2">
               <p className="text-[12px] font-medium text-ink">Nizam</p>
               <p className="truncate text-[10.5px] text-ink-3">contact.nizam@gmail.com</p>
@@ -84,6 +87,7 @@ export default function TopBar({ onMenu, onExport, pushToast }) {
 
         <div className="relative">
           <button
+            ref={notifBtn}
             onClick={() => { setNotifOpen((v) => !v); setUserOpen(false) }}
             className="relative flex h-8 w-8 items-center justify-center rounded-full border border-line bg-panel text-ink-2 transition hover:border-line-2 hover:text-ink active:scale-95"
             aria-label="Notifications"
@@ -91,7 +95,7 @@ export default function TopBar({ onMenu, onExport, pushToast }) {
             <Icon name="bell" size={14} />
             <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-orange ring-2 ring-panel" />
           </button>
-          <Dropdown open={notifOpen} onClose={() => setNotifOpen(false)} className="w-[280px]">
+          <Dropdown open={notifOpen} onClose={() => setNotifOpen(false)} anchorRef={notifBtn} className="w-[280px]">
             <p className="px-2.5 pb-1 pt-1.5 text-[10.5px] font-medium uppercase tracking-wider text-ink-4">Notifications</p>
             {notifications.map((n) => (
               <button
