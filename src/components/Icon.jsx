@@ -7,7 +7,7 @@ export default function Icon({ name, size = 14, className = "" }) {
     chevronDown: <path d="m6 9 6 6 6-6" />,
     chevronUp: <path d="m6 15 6-6 6 6" />,
     chevronLeft: <path d="m15 6-6 6 6 6" />,
-    chevronRight: <path d="m9 6 6 6-6 6" />,
+    chevronRight: <path d="m9 6 6 6-6-6" />,
     panel: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /></>,
     bell: <><path d="M6 8a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6" /><path d="M10 18a2 2 0 0 0 4 0" /></>,
     search: <><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5" /></>,
@@ -22,6 +22,13 @@ export default function Icon({ name, size = 14, className = "" }) {
     file: <><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z" /><path d="M14 3v6h6" /></>,
     clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
     pen: <><path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="m14 6 4 4" /></>,
+    menu: <><path d="M4 6h16M4 12h16M4 18h16" /></>,
+    plus: <><path d="M12 5v14M5 12h14" /></>,
+    download: <><path d="M12 3v12m0 0 4-4m-4 4-4-4" /><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></>,
+    send: <><path d="m22 2-7 20-4-9-9-4 20-7Z" /><path d="M22 2 11 13" /></>,
+    filter: <><path d="M4 5h16l-6 8v6l-4-2v-4L4 5Z" /></>,
+    sort: <><path d="M8 5v14m0 0-3-3m3 3 3-3" /><path d="M16 19V5m0 0-3 3m3-3 3 3" /></>,
+    info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8v.5" /></>,
     dot: <circle cx="12" cy="12" r="5" fill="currentColor" stroke="none" />,
   }
   return (

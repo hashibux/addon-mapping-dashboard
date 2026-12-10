@@ -23,6 +23,48 @@
   --color-blue: #3b82f6;
   --color-blue-soft: #16233d;
   --color-brown: #4a3d17;
+
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.25s ease both;
+  --animate-slide-in-right: slide-in-right 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-slide-in-left: slide-in-left 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-scale-in: scale-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-toast-in: toast-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-typing: typing 1s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-in-right {
+    from { opacity: 0.4; transform: translateX(48px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes slide-in-left {
+    from { opacity: 0.4; transform: translateX(-48px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes scale-in {
+    from { opacity: 0; transform: scale(0.96) translateY(6px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(12px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes shimmer {
+    from { background-position: -400px 0; }
+    to { background-position: 400px 0; }
+  }
+  @keyframes typing {
+    0%, 100% { opacity: 0.25; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-2px); }
+  }
 }
 
 html,
@@ -37,6 +79,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+@media (max-width: 1023px) {
+  body {
+    background: #0c0c0d;
+  }
+}
+
 /* slim scrollbars inside panels */
 .slim::-webkit-scrollbar {
   width: 6px;
@@ -45,4 +93,22 @@ body {
 .slim::-webkit-scrollbar-thumb {
   background: #2e2e33;
   border-radius: 3px;
+}
+.slim {
+  scrollbar-width: thin;
+  scrollbar-color: #2e2e33 transparent;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #1d1d20 25%, #2a2a2e 50%, #1d1d20 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s linear infinite;
 }

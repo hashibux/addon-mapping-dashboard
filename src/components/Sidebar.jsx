@@ -1,33 +1,35 @@
+import { useState } from "react"
 import Icon from "./Icon"
-import { StatusDot } from "./ui"
-import { shops } from "../data"
+import { StatusDot, Dropdown, DropdownItem, Spinner } from "./ui"
 
-function NavItem({ icon, label, badge, active = false, chevron }) {
+function NavItem({ icon, label, badge, active = false, chevron, onClick }) {
   return (
-    <div
-      className={`flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[12.5px] ${
-        active ? "bg-white font-medium text-black" : "text-ink-2"
+    <button
+      onClick={onClick}
+      className={`group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-left text-[12.5px] transition-all duration-150 active:scale-[0.98] ${
+        active
+          ? "bg-white font-medium text-black shadow-sm"
+          : "text-ink-2 hover:translate-x-[1px] hover:bg-white/[0.06] hover:text-ink"
       }`}
     >
-      <Icon name={icon} size={14} className={active ? "text-black" : "text-ink-3"} />
+      <Icon name={icon} size={14} className={`transition ${active ? "text-black" : "text-ink-3 group-hover:text-ink-2"}`} />
       <span className="flex-1">{label}</span>
       {badge && (
-        <span
-          className={`rounded-full px-1.5 py-[1px] text-[10px] leading-none ${
-            active ? "bg-black text-white" : "bg-[#2b2b30] text-ink-2"
-          }`}
-        >
+        <span className={`rounded-full px-1.5 py-[1px] text-[10px] leading-none ${active ? "bg-black text-white" : "bg-[#2b2b30] text-ink-2"}`}>
           {badge}
         </span>
       )}
-      {chevron && <Icon name="chevronDown" size={12} className="text-ink-3" />}
-    </div>
+      {chevron && <Icon name="chevronDown" size={12} className="text-ink-3 transition-transform duration-200 group-hover:translate-y-[1px]" />}
+    </button>
   )
 }
 
-export default function Sidebar() {
+function SidebarBody({ shops, activeShop, onSelectShop, pushToast, bootLoading, onNavigate }) {
+  const [wsOpen, setWsOpen] = useState(false)
+  const [workspace, setWorkspace] = useState("Brookhurst")
+
   return (
-    <aside className="flex w-[198px] shrink-0 flex-col rounded-2xl bg-panel p-2.5">
+    <div className="flex h-full flex-col p-2.5">
       <div className="flex items-center justify-between px-1.5 pb-3 pt-1">
         <div className="flex items-center gap-2">
           <div className="relative flex h-5 w-5 items-center justify-center">
@@ -36,64 +38,122 @@ export default function Sidebar() {
           </div>
           <span className="text-[15px] font-semibold tracking-tight text-ink">Addon</span>
         </div>
-        <button className="rounded-md p-1 text-ink-3">
+        <button
+          onClick={() => pushToast("Sidebar display", "Collapse is decorative in this demo", { tone: "blue", icon: "panel" })}
+          className="hidden rounded-md p-1 text-ink-3 transition hover:bg-white/5 hover:text-ink-2 lg:block"
+        >
           <Icon name="panel" size={15} />
+        </button>
+        <button onClick={onNavigate} className="rounded-md p-1 text-ink-3 transition hover:bg-white/5 lg:hidden">
+          <Icon name="close" size={15} />
         </button>
       </div>
 
-      <div className="mb-3 flex items-center gap-2.5 rounded-xl bg-card px-2.5 py-2">
-        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2a2a2f] text-ink-2">
-          <Icon name="book" size={13} />
-        </div>
-        <div className="flex-1 leading-tight">
-          <div className="text-[12px] font-medium text-ink">Brookhurst</div>
-          <div className="text-[10.5px] text-ink-3">Home Services</div>
-        </div>
-        <Icon name="chevronUp" size={12} className="text-ink-3" />
-      </div>
-
-      <div className="px-2 pb-1.5 pt-1 text-[9.5px] font-medium uppercase tracking-[0.12em] text-ink-4">
-        Workspace
-      </div>
-      <div className="space-y-0.5">
-        <NavItem icon="grid" label="Portfolio" />
-        <NavItem icon="shop" label="Shops" badge="6" active />
-        <NavItem icon="book" label="Playbook" chevron />
-      </div>
-
-      <div className="px-2 pb-1.5 pt-3 text-[9.5px] font-medium uppercase tracking-[0.12em] text-ink-4">
-        In flight
-      </div>
-      <div className="space-y-0.5">
-        {shops.map((s) => (
-          <div
-            key={s.name}
-            className={`flex items-center gap-2.5 rounded-lg px-2.5 py-[6px] text-[12px] ${
-              s.active ? "text-ink" : "text-ink-2"
-            }`}
-          >
-            <StatusDot tone={s.tone} />
-            <span className="flex-1">{s.name}</span>
-            <span className="text-[10.5px] text-ink-3">{s.day}</span>
+      <div className="relative">
+        <button
+          onClick={() => setWsOpen((v) => !v)}
+          className="mb-3 flex w-full items-center gap-2.5 rounded-xl bg-card px-2.5 py-2 text-left transition hover:bg-card-2 active:scale-[0.99]"
+        >
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2a2a2f] text-ink-2">
+            <Icon name="book" size={13} />
           </div>
-        ))}
+          <div className="flex-1 leading-tight">
+            <div className="text-[12px] font-medium text-ink">{workspace}</div>
+            <div className="text-[10.5px] text-ink-3">Home Services</div>
+          </div>
+          <Icon name={wsOpen ? "chevronDown" : "chevronUp"} size={12} className="text-ink-3" />
+        </button>
+        <Dropdown open={wsOpen} onClose={() => setWsOpen(false)} align="left" className="w-full">
+          {["Brookhurst", "Hatchell Group", "Newark Central"].map((w) => (
+            <DropdownItem
+              key={w}
+              icon="book"
+              label={w}
+              hint={w === workspace ? "current" : undefined}
+              onClick={() => {
+                setWorkspace(w)
+                setWsOpen(false)
+                pushToast(`Workspace: ${w}`, "Switched workspace context", { tone: "blue", icon: "book" })
+              }}
+            />
+          ))}
+        </Dropdown>
+      </div>
+
+      <div className="px-2 pb-1.5 pt-1 text-[9.5px] font-medium uppercase tracking-[0.12em] text-ink-4">Workspace</div>
+      <div className="space-y-0.5">
+        <NavItem icon="grid" label="Portfolio" onClick={() => pushToast("Portfolio", "Demo — Shops is the live screen", { tone: "blue", icon: "grid" })} />
+        <NavItem icon="shop" label="Shops" badge="6" active onClick={onNavigate} />
+        <NavItem icon="book" label="Playbook" chevron onClick={() => pushToast("Playbook v7", "Playbook opens in the full app", { tone: "blue", icon: "book" })} />
+      </div>
+
+      <div className="px-2 pb-1.5 pt-3 text-[9.5px] font-medium uppercase tracking-[0.12em] text-ink-4">In flight</div>
+      <div className="space-y-0.5">
+        {bootLoading
+          ? [0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton-shimmer mx-2 h-7 rounded-lg" />)
+          : shops.map((s) => {
+              const active = s.name === activeShop
+              return (
+                <button
+                  key={s.name}
+                  onClick={() => { onSelectShop(s.name); onNavigate?.() }}
+                  className={`group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[6px] text-left text-[12px] transition-all duration-150 active:scale-[0.98] ${
+                    active ? "bg-white/[0.07] text-ink" : "text-ink-2 hover:translate-x-[1px] hover:bg-white/[0.04] hover:text-ink"
+                  }`}
+                >
+                  <StatusDot tone={s.tone} />
+                  <span className="flex-1 truncate">{s.name}</span>
+                  <span className="text-[10.5px] text-ink-3">{s.day}</span>
+                </button>
+              )
+            })}
       </div>
 
       <div className="flex-1" />
 
-      <div className="mb-3 rounded-xl bg-card px-3 py-2.5">
+      <button
+        onClick={() => pushToast("Gate review", "Haverhill · Day 100 gate in 6 days", { tone: "blue", icon: "pin" })}
+        className="mb-3 rounded-xl bg-card px-3 py-2.5 text-left transition hover:bg-card-2 active:scale-[0.99]"
+      >
         <div className="flex items-center gap-1.5 text-[10.5px] text-ink-3">
           <Icon name="pin" size={11} />
           Next gate
         </div>
         <div className="mt-1 text-[12.5px] font-medium text-ink">Haverhill · Day 100</div>
         <div className="text-[10.5px] text-ink-3">Thu 29 Oct · 6 days</div>
-      </div>
+      </button>
 
       <div className="space-y-0.5">
-        <NavItem icon="settings" label="Settings" />
-        <NavItem icon="logout" label="Log out" />
+        <NavItem icon="settings" label="Settings" onClick={() => pushToast("Settings", "Demo — no settings screen yet", { tone: "blue", icon: "settings" })} />
+        <NavItem icon="logout" label="Log out" onClick={() => pushToast("Logged out (not really)", "This is a design demo", { tone: "blue", icon: "logout" })} />
       </div>
-    </aside>
+    </div>
+  )
+}
+
+export default function Sidebar({ shops, activeShop, onSelectShop, mobileOpen, onCloseMobile, bootLoading, pushToast }) {
+  return (
+    <>
+      {/* desktop */}
+      <aside className="hidden w-[198px] shrink-0 flex-col rounded-2xl bg-panel lg:flex xl:w-[208px]">
+        <SidebarBody shops={shops} activeShop={activeShop} onSelectShop={onSelectShop} pushToast={pushToast} bootLoading={bootLoading} />
+      </aside>
+
+      {/* mobile drawer */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-[65] w-[280px] max-w-[85vw] bg-panel shadow-2xl transition-transform duration-300 lg:hidden ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <SidebarBody
+          shops={shops}
+          activeShop={activeShop}
+          onSelectShop={onSelectShop}
+          pushToast={pushToast}
+          bootLoading={bootLoading}
+          onNavigate={onCloseMobile}
+        />
+      </aside>
+    </>
   )
 }
