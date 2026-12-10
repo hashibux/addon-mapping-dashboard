@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# Env / secrets
+.env
+.env.*
+
+# Node
+node_modules/
+dist/
